@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>椅伴 · 软件交互演示</title>
+<style>
+:root{
+  --paper:#f2ecdf;
+  --paper-2:#e8dfcf;
+  --ink:#15221c;
+  --muted:#5f6d64;
+  --pine:#1f5b45;
+  --pine-deep:#123b2d;
+  --sage:#dce7dc;
+  --sage-2:#cfdfd0;
+  --terra:#c26845;
+  --gold:#b58a2b;
+  --card:#fffdf7;
+  --line:rgba(21,34,28,.13);
+  --line-strong:rgba(21,34,28,.24);
+  --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --shadow:0 30px 80px rgba(18,35,27,.18);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 560px at 12% 8%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(800px 600px at 92% 88%, rgba(194,104,69,.13), transparent 65%),
+    radial-gradient(700px 500px at 70% 10%, rgba(31,91,69,.10), transparent 60%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+.stage{
+  position:relative;z-index:1;height:100vh;max-width:1440px;margin:0 auto;
+  display:grid;grid-template-columns:minmax(360px,470px) minmax(460px,1fr);
+  gap:46px;padding:44px 56px 36px;align-items:center;
+}
+.rail{display:flex;flex-direction:column;justify-content:center;gap:0;position:relative}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.seal{
+  width:54px;height:54px;border-radius:16px;background:var(--pine-deep);color:#f6f1e6;
+  display:grid;place-items:center;font-family:var(--serif);font-size:27px;line-height:1;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 12px 30px rgba(18,59,45,.24);
+  position:relative;
+}
+.seal::after{content:"";position:absolute;inset:5px;border:1px solid rgba(246,241,230,.28);border-radius:11px}
+.brand-text small{display:block;font-size:10px;letter-spacing:.32em;color:var(--muted);text-transform:uppercase}
+.brand-text strong{font-family:var(--serif);font-weight:600;font-size:17px;letter-spacing:.08em}
+.eyebrow{font-size:11px;letter-spacing:.26em;color:var(--terra);font-weight:600;margin-bottom:14px}
+h1{
+  margin:0;font-family:var(--serif);font-weight:600;font-size:clamp(52px,5.2vw,76px);
+  line-height:.98;letter-spacing:.02em;
+}
+h1 em{font-style:normal;color:var(--pine)}
+.subline{
+  margin:16px 0 0;font-size:15px;line-height:1.9;color:var(--muted);max-width:390px;
+}
+.subline b{color:var(--ink);font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:28px 0 24px;max-width:440px}
+.metric{
+  background:rgba(255,253,247,.62);border:1px solid var(--line);border-radius:14px;
+  padding:12px 12px 10px;backdrop-filter:blur(4px);
+}
+.metric .n{font-family:var(--serif);font-size:26px;line-height:1;color:var(--pine-deep)}
+.metric .n small{font-size:12px;font-family:var(--sans);color:var(--muted);margin-left:2px}
+.metric .l{font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:.06em;line-height:1.4}
+.flows{display:flex;flex-direction:column;gap:2px;max-width:440px}
+.flow{
+  display:flex;align-items:center;gap:14px;padding:11px 4px;border:0;background:transparent;
+  text-align:left;cursor:pointer;color:var(--ink);border-bottom:1px solid var(--line);
+  transition:padding .25s ease,color .25s ease;font-family:var(--sans);
+}
+.flow:last-child{border-bottom:0}
+.flow:hover{padding-left:10px;color:var(--pine)}
+.flow .idx{font-family:var(--serif);font-size:12px;color:var(--terra);width:22px}
+.flow .name{font-size:15px;font-weight:600;flex:1}
+.flow .hint{font-size:11px;color:var(--muted)}
+.flow .arrow{color:var(--terra);font-size:16px;transform:translateX(0);transition:transform .25s}
+.flow:hover .arrow{transform:translateX(4px)}
+.rail-actions{display:flex;align-items:center;gap:12px;margin-top:22px;max-width:440px}
+.btn{
+  border:0;border-radius:999px;padding:14px 22px;font-family:var(--sans);font-size:14px;
+  font-weight:600;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--pine-deep);color:#f7f2e8;box-shadow:0 14px 34px rgba(18,59,45,.26)}
+.btn-primary:hover{background:#0d3025}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line-strong)}
+.btn-ghost:hover{background:rgba(255,255,255,.45)}
+.tour-progress{flex:1;height:3px;background:var(--line);border-radius:99px;overflow:hidden}
+.tour-progress i{display:block;height:100%;width:0;background:var(--terra);transition:width .4s ease}
+.disclaimer{
+  margin-top:20px;max-width:430px;font-size:11px;line-height:1.8;color:var(--muted);
+  border-left:2px solid var(--gold);padding-left:10px;
+}
+.showcase{display:flex;justify-content:center;align-items:center;position:relative;min-height:0}
+.halo{
+  position:absolute;width:560px;height:560px;border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,rgba(31,91,69,.20),rgba(31,91,69,.04) 52%,transparent 70%);
+  filter:blur(10px);animation:breathe 7s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.04);opacity:1}}
+.phone-wrap{position:relative;animation:float 8s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.phone{
+  width:392px;height:812px;background:#101713;border:9px solid #101713;border-radius:52px;
+  position:relative;box-shadow:var(--shadow),0 0 0 1px rgba(255,255,255,.1) inset;
+  overflow:hidden;display:flex;flex-direction:column;
+}
+.phone::after{
+  content:"";position:absolute;inset:0;border-radius:43px;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.notch{
+  position:absolute;top:9px;left:50%;transform:translateX(-50%);width:112px;height:26px;
+  background:#101713;border-radius:0 0 18px 18px;z-index:30;
+}
+.status{
+  height:38px;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 24px 5px;font-size:11px;font-weight:600;color:var(--ink);background:var(--paper);
+  flex:0 0 auto;z-index:20;
+}
+.status .icons{display:flex;gap:5px;align-items:center}
+.status .icons i{display:block;width:14px;height:8px;border:1px solid currentColor;border-radius:2px;position:relative}
+.status .icons i::after{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:8px;background:currentColor;border-radius:1px}
+.app{
+  flex:1;min-height:0;background:var(--paper);display:grid;grid-template-rows:auto 1fr auto;
+  position:relative;overflow:hidden;
+}
+.app-head{
+  display:flex;align-items:center;gap:10px;padding:10px 18px 8px;background:linear-gradient(var(--paper),rgba(242,236,223,.94));
+  position:relative;z-index:10;
+}
+.app-head .back{
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.5);
+  display:none;place-items:center;font-size:17px;color:var(--ink);cursor:pointer;flex:0 0 auto;
+}
+.app.sub .app-head .back{display:grid}
+.app-head .titles{flex:1;min-width:0}
+.app-head .t1{font-family:var(--serif);font-size:22px;line-height:1.1;letter-spacing:.02em}
+.app-head .t2{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.04em}
+.live-pill{
+  display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--pine);
+  background:var(--sage);border-radius:99px;padding:6px 9px;font-weight:600;white-space:nowrap;
+}
+.live-pill i{width:6px;height:6px;border-radius:50%;background:var(--pine);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.screens{position:relative;min-height:0;overflow:hidden}
+.screen{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:6px 18px 20px;
+  opacity:0;transform:translateY(10px) scale(.995);pointer-events:none;
+  transition:opacity .32s ease,transform .32s ease;scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{opacity:1;transform:none;pointer-events:auto}
+.tabbar{
+  display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,253,247,.96);
+  border-top:1px solid var(--line);padding:8px 8px 10px;backdrop-filter:blur(8px);z-index:12;
+}
+.app.sub .tabbar{display:none}
+.tab{
+  border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:9px;color:var(--muted);cursor:pointer;padding:4px 0;font-family:var(--sans);
+}
+.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab.active{color:var(--pine-deep);font-weight:700}
+.tab.active svg{stroke-width:2.1}
+.greeting{margin:8px 0 14px}
+.greeting .date{font-size:10px;letter-spacing:.18em;color:var(--muted);margin-bottom:5px}
+.greeting h2{font-family:var(--serif);font-size:27px;margin:0;font-weight:600;letter-spacing:.01em}
+.greeting p{font-size:11px;color:var(--muted);margin:6px 0 0}
+.voice-card{
+  background:linear-gradient(150deg,#1d5541,#123b2d);border-radius:22px;padding:15px 15px 14px;
+  color:#f5f0e5;position:relative;overflow:hidden;margin-bottom:12px;
+  box-shadow:0 16px 34px rgba(18,59,45,.24);
+}
+.voice-card::before{
+  content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-50px;top:-80px;
+  border:1px solid rgba(245,240,229,.16);
+}
+.voice-card::after{
+  content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-20px;top:-40px;
+  border:1px solid rgba(245,240,229,.13);
+}
+.vc-top{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.08em;opacity:.9}
+.vc-top i{width:6px;height:6px;border-radius:50%;background:#9fd3b6;box-shadow:0 0 0 4px rgba(159,211,182,.14);animation:blink 1.8s infinite}
+.vc-main{display:flex;align-items:center;gap:14px;margin-top:9px;position:relative;z-index:1}
+.mic{
+  width:54px;height:54px;border-radius:50%;border:0;background:#f5f0e5;color:var(--pine-deep);
+  display:grid;place-items:center;cursor:pointer;flex:0 0 auto;position:relative;
+  box-shadow:0 0 0 7px rgba(245,240,229,.10);
+}
+.mic::before,.mic::after{
+  content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(245,240,229,.24);
+  animation:ring 3s ease-out infinite;
+}
+.mic::after{animation-delay:1.4s}
+@keyframes ring{0%{transform:scale(.9);opacity:.8}80%,100%{transform:scale(1.5);opacity:0}}
+.mic svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round}
+.vc-text strong{display:block;font-size:15px;font-weight:600;letter-spacing:.02em}
+.vc-text span{display:block;font-size:10px;opacity:.72;margin-top:4px}
+.next-card{
+  display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:12px 13px;margin-bottom:16px;box-shadow:0 8px 20px rgba(21,34,28,.05);
+}
+.next-time{font-family:var(--serif);font-size:19px;color:var(--terra);width:52px;flex:0 0 auto}
+.next-title{font-size:13px;font-weight:600}
+.next-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.next-card .ghost{margin-left:auto}
+.ghost{
+  border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:99px;
+  padding:7px 12px;font-size:10px;cursor:pointer;font-family:var(--sans);font-weight:600;white-space:nowrap;
+}
+.ghost:hover{background:var(--sage)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
+.section-head h3{font-family:var(--serif);font-size:16px;margin:0;font-weight:600}
+.text-btn{border:0;background:transparent;color:var(--pine);font-size:10px;font-weight:600;cursor:pointer;padding:2px 0}
+.list{display:flex;flex-direction:column;gap:7px;margin-bottom:15px}
+.row{
+  display:flex;align-items:center;gap:10px;background:rgba(255,253,247,.7);
+  border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+}
+.row .time{font-family:var(--serif);font-size:13px;color:var(--muted);width:40px;flex:0 0 auto}
+.row .what{flex:1;font-size:12px;font-weight:500}
+.row .tag{font-size:9px;padding:4px 7px;border-radius:99px;background:var(--sage);color:var(--pine);font-weight:600}
+.row.done .what{text-decoration:line-through;color:var(--muted)}
+.med-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px;margin-bottom:10px;box-shadow:0 8px 20px rgba(21,34,28,.04)}
+.med-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.med-name{font-size:14px;font-weight:600}
+.med-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.med-status{font-size:9px;color:var(--pine);background:var(--sage);padding:4px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
+.slot{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.slot time{font-family:var(--serif);font-size:12px;color:var(--terra);width:38px}
+.slot .slot-state{font-size:9px;color:var(--muted);flex:1}
+.pill-btn{border:1px solid var(--line-strong);background:transparent;border-radius:99px;padding:5px 8px;font-size:9px;cursor:pointer;font-family:var(--sans);color:var(--ink)}
+.pill-btn:hover{background:var(--sage);border-color:var(--sage-2)}
+.pill-btn.on{background:var(--pine);color:#fff;border-color:var(--pine)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.tool{
+  border:1px solid var(--line);background:rgba(255,253,247,.65);border-radius:14px;padding:11px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px;cursor:pointer;
+  color:var(--ink);font-family:var(--sans);
+}
+.tool svg{width:19px;height:19px;stroke:var(--pine);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tool:hover{background:var(--sage)}
+.trust-note{display:flex;gap:7px;font-size:9px;line-height:1.7;color:var(--muted);background:rgba(255,253,247,.6);border:1px dashed var(--line-strong);border-radius:12px;padding:9px 10px;margin:4px 0 10px}
+.trust-note b{color:var(--pine)}
+.field{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin-bottom:9px}
+.field label{display:block;font-size:9px;color:var(--muted);margin-bottom:5px;letter-spacing:.04em}
+.field textarea,.field input{
+  width:100%;border:0;background:transparent;resize:none;font-family:var(--sans);font-size:12px;
+  color:var(--ink);outline:none;line-height:1.6;padding:0;
+}
+.field textarea::placeholder,.field input::placeholder{color:#98a39b}
+.primary-wide{
+  width:100%;border:0;border-radius:13px;background:var(--pine-deep);color:#f7f2e8;
+  padding:12px;font-size:12px;font-weight:600;font-family:var(--sans);cursor:pointer;margin-top:2px;
+}
+.primary-wide:disabled{opacity:.55;cursor:default}
+.steps{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.step{display:flex;align-items:center;gap:7px;font-size:9px;color:var(--muted)}
+.step i{width:13px;height:13px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-size:8px;font-style:normal}
+.step.on{color:var(--pine);font-weight:600}
+.step.on i{background:var(--pine);border-color:var(--pine);color:#fff}
+.answer{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px;margin-top:8px}
+.answer .state{display:inline-flex;font-size:8px;letter-spacing:.05em;background:var(--sage);color:var(--pine);padding:4px 7px;border-radius:99px;font-weight:700}
+.answer h4{font-family:var(--serif);font-size:15px;margin:8px 0 5px;font-weight:600;line-height:1.35}
+.answer p{font-size:10px;line-height:1.75;color:var(--muted);margin:0}
+.evidence{margin-top:9px;display:flex;flex-direction:column;gap:6px}
+.ev{border:1px solid var(--line);border-radius:12px;padding:8px 9px;background:rgba(255,255,255,.55)}
+.ev .src{font-size:8px;color:var(--terra);font-weight:700;letter-spacing:.04em}
+.ev .title{font-size:10px;font-weight:600;margin:3px 0 2px;line-height:1.5}
+.ev .meta{font-size:8px;color:var(--muted);line-height:1.5;word-break:break-all}
+.ev button{border:0;background:transparent;color:var(--pine);font-size:8px;font-weight:700;padding:4px 0 0;cursor:pointer}
+.limit{font-size:9px;color:var(--muted);line-height:1.7;margin-top:9px;border-left:2px solid var(--gold);padding-left:7px}
+.entry{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;margin-bottom:8px}
+.entry .dot{width:8px;height:8px;border-radius:50%;background:var(--terra);margin-top:5px;flex:0 0 auto}
+.entry .kind{font-size:9px;color:var(--muted);letter-spacing:.04em}
+.entry .val{font-size:12px;font-weight:600;margin-top:2px}
+.entry .when{font-size:9px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.group{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin-bottom:9px}
+.group h4{font-family:var(--serif);font-size:13px;margin:0 0 8px;font-weight:600}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(21,34,28,.07)}
+.setting:last-child{border-bottom:0}
+.setting .st{font-size:11px;font-weight:500}
+.setting .ss{font-size:8px;color:var(--muted);margin-top:2px;line-height:1.5}
+.switch{width:38px;height:22px;border-radius:99px;border:0;background:#d7d2c7;position:relative;cursor:pointer;flex:0 0 auto;transition:background .2s}
+.switch::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.switch.on{background:var(--pine)}
+.switch.on::after{transform:translateX(16px)}
+.check{display:flex;align-items:center;gap:7px;font-size:10px;padding:5px 0;cursor:pointer}
+.check input{accent-color:var(--pine);width:14px;height:14px}
+.kv{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);padding:4px 0}
+.kv b{color:var(--ink);font-weight:500}
+.overlay{
+  position:absolute;inset:0;background:rgba(10,18,14,.42);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .25s;z-index:40;
+}
+.overlay.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:26px 26px 0 0;
+  padding:12px 18px 20px;z-index:50;transform:translateY(106%);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+  max-height:78%;overflow-y:auto;box-shadow:0 -20px 50px rgba(10,18,14,.22);scrollbar-width:none;
+}
+.sheet::-webkit-scrollbar{display:none}
+.sheet.show{transform:translateY(0)}
+.handle{width:38px;height:4px;border-radius:99px;background:var(--line-strong);margin:0 auto 12px}
+.sheet h3{font-family:var(--serif);font-size:18px;margin:0 0 3px;font-weight:600}
+.sheet .sub{font-size:9px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.wave{height:44px;display:flex;align-items:center;justify-content:center;gap:3px;margin:8px 0 6px}
+.wave i{display:block;width:3px;border-radius:99px;background:var(--pine);height:10px;animation:wave 1.1s ease-in-out infinite}
+@keyframes wave{0%,100%{height:7px;opacity:.35}50%{height:30px;opacity:1}}
+.wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}.wave i:nth-child(4n){animation-delay:.45s}
+.listen-state{text-align:center;font-size:10px;color:var(--muted);letter-spacing:.08em}
+.transcript{font-family:var(--serif);font-size:19px;line-height:1.5;min-height:30px;margin:9px 0 6px;color:var(--ink)}
+.reply{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 11px;font-size:10px;line-height:1.7;margin-top:6px;display:none}
+.reply.show{display:block;animation:rise .3s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sheet-actions{display:flex;gap:7px;margin-top:10px}
+.sheet-actions .btn{flex:1;padding:11px;font-size:11px}
+.dial-card{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:8px}
+.dial-card.show{display:block}
+.dial-card .who{font-size:13px;font-weight:600}
+.dial-card .num{font-family:var(--serif);font-size:16px;color:var(--terra);letter-spacing:.06em;margin:3px 0 8px}
+.toast{
+  position:absolute;left:50%;bottom:94px;transform:translate(-50%,10px);background:rgba(16,29,23,.94);
+  color:#f5f0e5;font-size:10px;line-height:1.5;padding:9px 13px;border-radius:12px;z-index:80;
+  opacity:0;pointer-events:none;transition:all .25s;max-width:82%;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-list{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.modal-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--card)}
+.modal-item .mi-name{font-size:11px;font-weight:600}
+.modal-item .mi-note{font-size:8px;color:var(--muted);margin-top:2px}
+.modal-item .ghost{margin-left:auto}
+.json-preview{
+  background:#101d17;color:#cfe3d5;border-radius:12px;padding:10px;font-size:8px;line-height:1.65;
+  font-family:Consolas,Monaco,monospace;white-space:pre-wrap;max-height:150px;overflow:auto;margin:6px 0;
+}
+.json-preview .k{color:#9fd3b6}.json-preview .s{color:#e6c48a}
+.player{background:linear-gradient(150deg,#234c3c,#13352a);border-radius:18px;padding:13px;color:#f5f0e5;margin-bottom:10px}
+.player .pn{font-size:13px;font-weight:600}
+.player .ps{font-size:8px;opacity:.65;margin-top:2px}
+.track{height:4px;background:rgba(255,255,255,.18);border-radius:99px;margin:12px 0 6px;overflow:hidden}
+.track i{display:block;height:100%;width:34%;background:#e6c48a;border-radius:99px;transition:width .3s}
+.ptime{display:flex;justify-content:space-between;font-size:8px;opacity:.7}
+.player .pcontrols{display:flex;align-items:center;gap:8px;margin-top:9px}
+.pcontrols button{width:34px;height:34px;border-radius:50%;border:0;background:#f5f0e5;color:var(--pine-deep);display:grid;place-items:center;cursor:pointer}
+.pcontrols .ghost{width:auto;height:auto;background:transparent;color:#f5f0e5;border-color:rgba(255,255,255,.25);padding:7px 10px;font-size:9px}
+.media-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 10px;margin-bottom:6px}
+.media-item .mn{font-size:11px;font-weight:600;flex:1}
+.footer-note{font-size:8px;color:var(--muted);line-height:1.6;margin-top:8px}
+@media(max-width:1080px){
+  body{overflow:auto}
+  .stage{height:auto;min-height:100vh;grid-template-columns:1fr;gap:28px;padding:28px 20px 40px;max-width:760px}
+  .rail{order:2;text-align:center;align-items:center}
+  .brand{justify-content:center}
+  .subline{max-width:520px}
+  .metrics,.flows,.rail-actions,.disclaimer{width:100%;max-width:520px}
+  .flows{text-align:left}
+  .showcase{order:1}
+  .halo{width:420px;height:420px}
+  .phone{width:360px;height:748px}
+}
+@media(max-width:430px){
+  .phone{width:330px;height:690px;border-radius:44px}
+  .phone::after{border-radius:36px}
+  .screen{padding:6px 14px 18px}
+  h1{font-size:44px}
+}
+@media(max-height:920px) and (min-width:1081px){
+  .phone{transform:scale(.86);transform-origin:center center}
+  .rail{transform:scale(.94);transform-origin:left center}
+  .stage{padding-top:30px;padding-bottom:24px}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="rail">
+    <div class="brand">
+      <div class="seal">椅</div>
+      <div class="brand-text"><small>YIBAN · 2026</small><strong>生活与照护系统</strong></div>
+    </div>
+    <div class="eyebrow">第一优先级 · 可交互成果</div>
+    <h1>把一天<br><em>安顿好。</em></h1>
+    <p class="subline">固定终端上的<b>本地语音唤醒</b>、日程与用药本人记录、可信拨号、反诈公开资料查询、健康记录与数据自主管理。<br>下面不是录屏，是可直接点击的软件交互演示。</p>
+    <div class="metrics">
+      <div class="metric"><div class="n">4</div><div class="l">Android 模块</div></div>
+      <div class="metric"><div class="n">83</div><div class="l">JVM 测试通过</div></div>
+      <div class="metric"><div class="n">145</div><div class="l">服务端测试</div></div>
+      <div class="metric"><div class="n">2<small>/2</small></div><div class="l">CI job 通过</div></div>
+    </div>
+    <div class="flows">
+      <button class="flow" data-flow="voice"><span class="idx">01</span><span class="name">语音唤醒与今日安排</span><span class="hint">本地唤醒 · 确认后联网</span><span class="arrow">→</span></button>
+      <button class="flow" data-flow="medication"><span class="idx">02</span><span class="name">用药计划与本人报告</span><span class="hint">同名/超量/有效期校验</span><span class="arrow">→</span></button>
+      <button class="flow" data-flow="antifraud"><span class="idx">03</span><span class="name">反诈公开资料查询</span><span class="hint">证据绑定 · 来源可打开</span><span class="arrow">→</span></button>
+      <button class="flow" data-flow="privacy"><span class="idx">04</span><span class="name">导出、恢复与隐私开关</span><span class="hint">单事务回滚 · 联系人默认不带出</span><span class="arrow">→</span></button>
+      <button class="flow" data-flow="tools"><span class="idx">05</span><span class="name">办事目录与本地音频</span><span class="hint">拨号二次确认 · 不联网</span><span class="arrow">→</span></button>
+    </div>
+    <div class="rail-actions">
+      <button class="btn btn-primary" id="tourBtn">一键演示</button>
+      <div class="tour-progress"><i id="tourBar"></i></div>
+    </div>
+    <p class="disclaimer">交互演示原型 · 页面数据为演示用，非实机录屏。实际安装包为 <b>0.1.0-w1-debug</b>，实机、真实 Provider 与生产部署仍未验收。</p>
+  </aside>
+
+  <main class="showcase">
+    <div class="halo"></div>
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>09:24</span><span class="icons"><span>●●●</span><i></i></span></div>
+        <div class="app" id="app">
+          <header class="app-head">
+            <button class="back" id="backBtn" aria-label="返回">←</button>
+            <div class="titles"><div class="t1" id="appTitle">今日</div><div class="t2" id="appSub">12月13日 · 星期日 · 本机资料</div></div>
+            <span class="live-pill"><i></i>本机</span>
+          </header>
+
+          <div class="screens">
+            <section class="screen active" data-screen="today">
+              <div class="greeting">
+                <div class="date">12月13日 · 星期日</div>
+                <h2>早上好，李奶奶</h2>
+                <p>今天有 3 项安排，1 次用药待记录。</p>
+              </div>
+              <div class="voice-card">
+                <div class="vc-top"><i></i> 语音唤醒 · 正在听“你好小助手”</div>
+                <div class="vc-main">
+                  <button class="mic" data-action="voice" aria-label="开始语音">
+                    <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+                  </button>
+                  <div class="vc-text"><strong>和小椅说一句</strong><span>连续录音不上传 · 联网前先给你看文字</span></div>
+                </div>
+              </div>
+              <div class="next-card">
+                <div class="next-time">09:30</div>
+                <div><div class="next-title">吃降压药</div><div class="next-sub">1 片 · 饭后 · 人工核对</div></div>
+                <button class="ghost" data-action="done">完成</button>
+              </div>
+              <div class="section-head"><h3>今天的安排</h3><button class="text-btn" data-go="today">全部 3 项</button></div>
+              <div class="list">
+                <div class="row done"><span class="time">08:00</span><span class="what">喝一杯温水</span><span class="tag">已完成</span></div>
+                <div class="row"><span class="time">09:30</span><span class="what">吃降压药（1 片）</span><span class="tag">待完成</span></div>
+                <div class="row"><span class="time">15:00</span><span class="what">楼下散步 20 分钟</span><span class="tag">待完成</span></div>
+              </div>
+              <div class="section-head"><h3>用药计划</h3><button class="text-btn" data-go="medication">管理</button></div>
+              <div class="med-card">
+                <div class="med-top"><div><div class="med-name">降压药</div><div class="med-sub">1 片 · 每日 2 次 · 核对人：本人</div></div><span class="med-status">在用</span></div>
+                <div class="slot"><time>08:00</time><span class="slot-state" data-slot="m1">本人报告：已服</span><button class="pill-btn on" data-report="m1" data-value="已服">已服</button><button class="pill-btn" data-report="m1" data-value="未服">未服</button><button class="pill-btn" data-report="m1" data-value="稍后">稍后</button></div>
+                <div class="slot"><time>20:00</time><span class="slot-state" data-slot="m2">还没有本次报告</span><button class="pill-btn" data-report="m2" data-value="已服">已服</button><button class="pill-btn" data-report="m2" data-value="未服">未服</button><button class="pill-btn" data-report="m2" data-value="稍后">稍后</button></div>
+              </div>
+              <div class="tools">
+                <button class="tool" data-flow="tools"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M8 13h3M8 16h6"/></svg>办事目录</button>
+                <button class="tool" data-go="media"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>本地音频</button>
+                <button class="tool" data-go="medication"><svg viewBox="0 0 24 24"><path d="M8 3h8v4H8zM6 7h12v14H6zM9 12h6M9 16h4"/></svg>用药计划</button>
+              </div>
+            </section>
+
+            <section class="screen" data-screen="antifraud">
+              <div class="greeting" style="margin-bottom:8px"><div class="date">反诈 · 官方公开资料</div><h2 style="font-size:23px">先看证据，再下结论</h2></div>
+              <div class="trust-note"><span>ⓘ</span><div>只检索<b>已核实的公开官方网页</b>；每条事实绑定证据 ID。不是国家反诈中心 APP，也不查询个人号码或账户。</div></div>
+              <div class="field"><label>将发送的问题（可先修改）</label><textarea id="fraudText" rows="3">有人让我下载“国家反诈中心”APP，还让我开启屏幕共享，是真的吗？</textarea></div>
+              <button class="primary-wide" id="fraudBtn" data-action="fraud">先看将发送的文字</button>
+              <div id="fraudSteps" class="steps" style="display:none">
+                <div class="step" data-step="0"><i>1</i>申请一次性票据</div>
+                <div class="step" data-step="1"><i>2</i>检索已核实来源</div>
+                <div class="step" data-step="2"><i>3</i>抓取正文并计算哈希</div>
+                <div class="step" data-step="3"><i>4</i>按证据生成解释</div>
+              </div>
+              <div id="fraudResult" style="display:none">
+                <div class="answer">
+                  <span class="state">EVIDENCE_ONLY · 仅基于本次证据</span>
+                  <h4>“屏幕共享”不是官方安装步骤，遇到应立即停止。</h4>
+                  <p>已核实的官方页面只说明 APP 的下载与安装方式，没有要求开启屏幕共享或转账。下面两条证据可打开原文核对。</p>
+                  <div class="evidence">
+                    <div class="ev"><div class="src">国家反诈中心 · 原始发布</div><div class="title">国家反诈中心 APP 下载与安装说明</div><div class="meta">https://www.mps.gov.cn/ · 抓取 2026-12-13 · 哈希 8f3c…a91d</div><button data-action="open-source">打开原文</button></div>
+                    <div class="ev"><div class="src">公安机关 · 政府转载</div><div class="title">警惕冒充“国家反诈中心”的屏幕共享骗局</div><div class="meta">https://www.zhuhai.gov.cn/ · 抓取 2026-12-13 · 哈希 2b7e…c40a</div><button data-action="open-source">打开原文</button></div>
+                  </div>
+                  <p class="limit">模型只根据本次证据解释；来源页面可能变化。无证据、超时或模型不可用时明确降级，不用常识冒充官方结论。</p>
+                </div>
+              </div>
+              <p class="footer-note">本页演示数据仅用于展示链路；真实查询需服务端与公开来源可用，未接任何涉诈数据库或自动判定。</p>
+            </section>
+
+            <section class="screen" data-screen="records">
+              <div class="greeting" style="margin-bottom:8px"><div class="date">健康记录 · 本人记录</div><h2 style="font-size:23px">今天的身体情况</h2></div>
+              <div class="entry"><span class="dot"></span><div><div class="kind">不适记录</div><div class="val">有点头晕，休息后缓解</div></div><span class="when">08:40</span></div>
+              <div class="entry"><span class="dot" style="background:var(--pine)"></span><div><div class="kind">人工测量 · 血压</div><div class="val">128 / 82 mmHg</div></div><span class="when">07:20</span></div>
+              <div class="entry"><span class="dot" style="background:var(--gold)"></span><div><div class="kind">备注</div><div class="val">昨晚睡得一般，夜里醒了两次</div></div><span class="when">06:50</span></div>
+              <div class="field" style="margin-top:10px"><label>快速记录</label><input id="recordInput" placeholder="例如：下午有点心慌"></div>
+              <button class="primary-wide" data-action="record">保存本人记录</button>
+              <p class="footer-note">记录只存本机；不是诊断，也不替代医生判断。</p>
+            </section>
+
+            <section class="screen" data-screen="me">
+              <div class="greeting" style="margin-bottom:8px"><div class="date">我的 · 权限与数据</div><h2 style="font-size:23px">哪些能开，哪些带走</h2></div>
+              <div class="group">
+                <h4>语音与联网</h4>
+                <div class="setting"><div><div class="st">语音唤醒</div><div class="ss">本机唤醒词；连续音频不上传</div></div><button class="switch on" data-toggle="wake" aria-label="语音唤醒"></button></div>
+                <div class="setting"><div><div class="st">朗读回答</div><div class="ss">TTS 缺失时只显示文字，不静默</div></div><button class="switch on" data-toggle="tts" aria-label="朗读"></button></div>
+                <div class="setting"><div><div class="st">允许联网问答</div><div class="ss">总开关；每次发送前仍会确认</div></div><button class="switch" data-toggle="cloud" aria-label="联网问答"></button></div>
+              </div>
+              <div class="group">
+                <h4>权限状态</h4>
+                <div class="kv"><span>麦克风</span><b>已允许</b></div>
+                <div class="kv"><span>通知</span><b>已允许</b></div>
+                <div class="kv"><span>悬浮窗</span><b style="color:var(--terra)">未允许 · 唤醒后改通知</b></div>
+                <div class="kv"><span>电池优化</span><b>已忽略</b></div>
+              </div>
+              <div class="group">
+                <h4>导出范围</h4>
+                <label class="check"><input type="checkbox" checked data-scope="schedules">日程</label>
+                <label class="check"><input type="checkbox" checked data-scope="medication">用药计划与本人报告</label>
+                <label class="check"><input type="checkbox" checked data-scope="health">健康记录</label>
+                <label class="check"><input type="checkbox" data-scope="contacts">联系人（含号码）</label>
+                <label class="check"><input type="checkbox" checked data-scope="media">本地音频引用</label>
+                <div class="sheet-actions" style="margin-top:6px">
+                  <button class="btn btn-ghost" data-action="export">预览导出</button>
+                  <button class="btn btn-ghost" data-action="restore">从文件恢复</button>
+                </div>
+              </div>
+              <div class="group">
+                <h4>数据管理</h4>
+                <div class="kv"><span>本机资料</span><b>SQLCipher 加密</b></div>
+                <div class="kv"><span>导出默认</span><b>不含联系人</b></div>
+                <button class="ghost" style="margin-top:8px;width:100%" data-action="delete">删除本机资料</button>
+              </div>
+              <p class="footer-note">本页数据为演示；实际删除只清本机表，不删除远端数据（当前无远端账号）。</p>
+            </section>
+
+            <section class="screen" data-screen="medication">
+              <div class="greeting" style="margin-bottom:8px"><div class="date">人工核对后录入</div><h2 style="font-size:23px">用药计划</h2><p>同名在用只能有一个；每日最多 4 个时间点。</p></div>
+              <div class="med-card">
+                <div class="med-top"><div><div class="med-name">降压药</div><div class="med-sub">1 片 · 每日 2 次 · 08:00 / 20:00</div></div><span class="med-status" data-plan-state="1">在用</span></div>
+                <div class="kv"><span>有效期</span><b>2026-12-01 至 2027-01-01</b></div>
+                <div class="kv"><span>核对人</span><b>本人</b></div>
+                <div class="sheet-actions" style="margin-top:8px"><button class="btn btn-ghost" data-action="edit-plan">编辑</button><button class="btn btn-ghost" data-action="toggle-plan">停用</button></div>
+              </div>
+              <div class="med-card" id="newPlanCard" style="display:none">
+                <div class="med-top"><div><div class="med-name" id="newPlanName">阿司匹林</div><div class="med-sub" id="newPlanSub">1 片 · 每日 1 次 · 09:00</div></div><span class="med-status">在用</span></div>
+              </div>
+              <button class="primary-wide" data-action="add-plan">＋ 新增用药计划</button>
+              <p class="footer-note">本人报告不是实际服药证明；不能据此判断要不要补服。</p>
+            </section>
+
+            <section class="screen" data-screen="media">
+              <div class="greeting" style="margin-bottom:8px"><div class="date">本机文件 · 不联网</div><h2 style="font-size:23px">听一段秦腔</h2></div>
+              <div class="player">
+                <div class="pn">秦腔 · 三滴血（选段）</div><div class="ps">本机音频 · 已授权读取</div>
+                <div class="track"><i id="trackBar"></i></div>
+                <div class="ptime"><span id="pNow">01:12</span><span>04:38</span></div>
+                <div class="pcontrols"><button id="playBtn" data-action="play" aria-label="播放">▶</button><button class="ghost" data-action="media-pick">重新选择</button></div>
+              </div>
+              <div class="media-item"><span class="mn">秦腔 · 三滴血（选段）</span><span class="ghost">当前</span></div>
+              <div class="media-item"><span class="mn">评书 · 三国演义 第 12 回</span><span class="ghost">播放</span></div>
+              <p class="footer-note">只接受本机 content:// 或 file:// 音频；文件被移动或权限失效时显示失败原因。</p>
+            </section>
+          </div>
+
+          <nav class="tabbar">
+            <button class="tab active" data-go="today"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M9 20v-6h6v6"/></svg>今日</button>
+            <button class="tab" data-go="antifraud"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>反诈</button>
+            <button class="tab" data-go="records"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/></svg>记录</button>
+            <button class="tab" data-go="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>我的</button>
+          </nav>
+
+          <div class="overlay" id="overlay"></div>
+
+          <div class="sheet" id="voiceSheet">
+            <div class="handle"></div>
+            <h3 id="voiceTitle">正在听</h3>
+            <div class="sub" id="voiceSub">本地转写 · 连续音频不上传</div>
+            <div class="wave" id="wave"></div>
+            <div class="listen-state" id="listenState">正在听你说话…</div>
+            <div class="transcript" id="transcript"></div>
+            <div class="reply" id="reply"></div>
+            <div class="dial-card" id="dialCard">
+              <div class="who">女儿 · 张女士</div>
+              <div class="num">138 0013 8000</div>
+              <div class="sheet-actions"><button class="btn btn-primary" data-action="dial">打开系统拨号</button><button class="btn btn-ghost" data-action="cancel-dial">取消</button></div>
+            </div>
+            <div class="sheet-actions">
+              <button class="btn btn-ghost" data-voice="schedule">问今天安排</button>
+              <button class="btn btn-ghost" data-voice="call">给女儿拨号</button>
+              <button class="btn btn-ghost" data-action="close-sheet">关闭</button>
+            </div>
+          </div>
+
+          <div class="sheet" id="modalSheet">
+            <div class="handle"></div>
+            <div id="modalContent"></div>
+          </div>
+
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  const app = document.getElementById('app');
+  const overlay = document.getElementById('overlay');
+  const voiceSheet = document.getElementById('voiceSheet');
+  const modalSheet = document.getElementById('modalSheet');
+  const modalContent = document.getElementById('modalContent');
+  const toastEl = document.getElementById('toast');
+  const titleEl = document.getElementById('appTitle');
+  const subEl = document.getElementById('appSub');
+  const backBtn = document.getElementById('backBtn');
+  const screens = Array.from(document.querySelectorAll('.screen'));
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const meta = {
+    today:['今日','12月13日 · 星期日 · 本机资料'],
+    antifraud:['反诈资料','公开来源 · 证据可打开'],
+    records:['健康记录','本人记录 · 仅本机'],
+    me:['我的','语音、权限与数据'],
+    medication:['用药计划','人工核对 · 本人报告'],
+    media:['本地音频','本机文件 · 不联网']
+  };
+  let current = 'today';
+  let typeTimer = null;
+  let tourToken = 0;
+  let playing = false;
+
+  const wave = document.getElementById('wave');
+  for(let i=0;i<26;i++){ const b=document.createElement('i'); wave.appendChild(b); }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function toast(text){
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(()=>toastEl.classList.remove('show'), 2400);
+  }
+  function go(name){
+    if(!meta[name]) return;
+    current = name;
+    screens.forEach(s => s.classList.toggle('active', s.dataset.screen === name));
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.go === name));
+    titleEl.textContent = meta[name][0];
+    subEl.textContent = meta[name][1];
+    const sub = name === 'medication' || name === 'media';
+    app.classList.toggle('sub', sub);
+    const active = screens.find(s => s.dataset.screen === name);
+    if(active) active.scrollTop = 0;
+    closeSheets();
+  }
+  function closeSheets(){
+    overlay.classList.remove('show');
+    voiceSheet.classList.remove('show');
+    modalSheet.classList.remove('show');
+  }
+  function openSheet(sheet){
+    overlay.classList.add('show');
+    sheet.classList.add('show');
+  }
+  function openModal(html){
+    modalContent.innerHTML = html;
+    openSheet(modalSheet);
+  }
+  function openVoice(mode){
+    openSheet(voiceSheet);
+    document.getElementById('voiceTitle').textContent = '正在听';
+    document.getElementById('voiceSub').textContent = '本地转写 · 连续音频不上传';
+    document.getElementById('listenState').textContent = '正在听你说话…';
+    document.getElementById('transcript').textContent = '';
+    document.getElementById('reply').classList.remove('show');
+    document.getElementById('dialCard').classList.remove('show');
+    const text = mode === 'call' ? '给女儿打个电话' : '今天有什么安排';
+    const answer = mode === 'call'
+      ? '找到可信联系人“女儿”。为了安全，先给你看号码，再由你确认打开系统拨号。'
+      : '今天有 3 项：08:00 喝水，09:30 吃降压药，15:00 楼下散步。用药报告还需要你本人记录。';
+    clearInterval(typeTimer);
+    let i = 0;
+    const target = document.getElementById('transcript');
+    setTimeout(()=>{
+      typeTimer = setInterval(()=>{
+        target.textContent = text.slice(0, ++i);
+        if(i >= text.length){
+          clearInterval(typeTimer);
+          document.getElementById('listenState').textContent = '已识别 · 本机处理';
+          const reply = document.getElementById('reply');
+          reply.textContent = answer;
+          reply.classList.add('show');
+          if(mode === 'call') document.getElementById('dialCard').classList.add('show');
+        }
+      }, 110);
+    }, 600);
+  }
+  function setFraudSteps(n){
+    document.querySelectorAll('#fraudSteps .step').forEach((el, idx)=>{
+      el.classList.toggle('on', idx <= n);
+    });
+  }
+  function runFraud(){
+    document.getElementById('fraudBtn').disabled = true;
+    document.getElementById('fraudResult').style.display = 'none';
+    const steps = document.getElementById('fraudSteps');
+    steps.style.display = 'flex';
+    setFraudSteps(-1);
+    [0,1,2,3].forEach((n, idx)=> setTimeout(()=>setFraudSteps(n), 380*(idx+1)));
+    setTimeout(()=>{
+      document.getElementById('fraudResult').style.display = 'block';
+      document.getElementById('fraudBtn').disabled = false;
+      toast('已按本次证据生成解释 · 2 条来源可打开');
+    }, 1900);
+  }
+  function openExport(){
+    const withContacts = document.querySelector('[data-scope="contacts"]')?.checked;
+    openModal(`
+      <h3>导出预览</h3>
+      <div class="sub">先看内容，再决定是否分享；不会自动上传。${withContacts ? '已勾选联系人，号码会进入导出文件。' : '当前未勾选联系人，号码不会进入导出文件。'}</div>
+      <div class="json-preview">{
+  <span class="k">"format"</span>: <span class="s">"yiban-export"</span>,
+  <span class="k">"version"</span>: 1,
+  <span class="k">"schedules"</span>: 3,
+  <span class="k">"medication_plans"</span>: 1,
+  <span class="k">"medication_reports"</span>: 4,
+  <span class="k">"health_entries"</span>: 6,
+  <span class="k">"contacts"</span>: ${withContacts ? 1 : '[]'},
+  <span class="k">"media_items"</span>: 2
+}</div>
+      <div class="sheet-actions"><button class="btn btn-primary" data-action="share">生成文件并分享</button><button class="btn btn-ghost" data-action="close-sheet">关闭</button></div>
+      <p class="footer-note">导出文件含敏感内容；联系人默认不带出，勾选后才会包含号码。</p>
+    `);
+  }
+  function openRestore(){
+    openModal(`
+      <h3>恢复预览</h3>
+      <div class="sub">文件导出时间：2026-12-12 22:41 · 版本 1</div>
+      <div class="kv"><span>将新增</span><b>12 项</b></div>
+      <div class="kv"><span>跳过同 ID 已有记录</span><b>3 项</b></div>
+      <div class="kv"><span>恢复后重排提醒</span><b>未来 7 天</b></div>
+      <div class="limit">已有记录保留本机版本，不覆盖；写入在一个事务内完成，失败会回滚。</div>
+      <div class="sheet-actions"><button class="btn btn-primary" data-action="confirm-restore">确认恢复</button><button class="btn btn-ghost" data-action="close-sheet">取消</button></div>
+    `);
+  }
+  function openServices(){
+    openModal(`
+      <h3>办事目录</h3>
+      <div class="sub">本机内置公开常用号码；不连接外部服务。拨打前仍需本人核对。</div>
+      <div class="modal-list">
+        <div class="modal-item"><div><div class="mi-name">政务服务便民热线</div><div class="mi-note">12345 · 政策咨询与办事指引</div></div><button class="ghost" data-dial="12345" data-name="政务服务便民热线">拨号</button></div>
+        <div class="modal-item"><div><div class="mi-name">人力资源和社会保障</div><div class="mi-note">12333 · 社保、养老待遇</div></div><button class="ghost" data-dial="12333" data-name="人社服务">拨号</button></div>
+        <div class="modal-item"><div><div class="mi-name">消费者投诉举报</div><div class="mi-note">12315 · 消费纠纷</div></div><button class="ghost" data-dial="12315" data-name="消费者投诉">拨号</button></div>
+        <div class="modal-item"><div><div class="mi-name">电力报修</div><div class="mi-note">95598 · 停电与线路故障</div></div><button class="ghost" data-dial="95598" data-name="电力报修">拨号</button></div>
+      </div>
+      <p class="footer-note">不是本地服务商目录；号码适用性请本人核对。紧急情况请直接用系统电话。</p>
+    `);
+  }
+  function openPlanForm(){
+    openModal(`
+      <h3>新增用药计划</h3>
+      <div class="sub">人工核对后录入；保存前会检查同名、超量与有效期。</div>
+      <div class="field"><label>药品名称</label><input id="planName" value="阿司匹林"></div>
+      <div class="field"><label>剂量说明</label><input id="planDose" value="1 片"></div>
+      <div class="field"><label>每日时间点（逗号分隔）</label><input id="planTimes" value="09:00"></div>
+      <div class="field"><label>核对人</label><input id="planBy" value="本人"></div>
+      <div class="sheet-actions"><button class="btn btn-primary" data-action="save-plan">保存计划</button><button class="btn btn-ghost" data-action="close-sheet">取消</button></div>
+      <p class="footer-note">演示仅保存到当前页面；实际应用写入加密数据库。</p>
+    `);
+  }
+  function savePlan(){
+    const name = (document.getElementById('planName')?.value || '').trim();
+    const dose = (document.getElementById('planDose')?.value || '').trim();
+    const times = (document.getElementById('planTimes')?.value || '').trim();
+    if(!name){ toast('请填写药品名称'); return; }
+    if(!/^\d{2}:\d{2}$/.test(times.split(/[，,]/)[0].trim())){ toast('时间格式应为 HH:mm'); return; }
+    if(name === '降压药'){ toast('已有同名在用的用药计划，请先停用或修改原计划'); return; }
+    document.getElementById('newPlanName').textContent = name;
+    document.getElementById('newPlanSub').textContent = (dose || '未填写剂量') + ' · 每日 1 次 · ' + times;
+    document.getElementById('newPlanCard').style.display = 'block';
+    closeSheets();
+    toast('已新增用药计划 · 演示数据');
+  }
+  function togglePlan(){
+    const badge = document.querySelector('[data-plan-state="1"]');
+    const btn = document.querySelector('[data-action="toggle-plan"]');
+    const active = badge.textContent === '在用';
+    badge.textContent = active ? '已停用' : '在用';
+    badge.style.background = active ? '#eee7da' : 'var(--sage)';
+    badge.style.color = active ? 'var(--muted)' : 'var(--pine)';
+    btn.textContent = active ? '启用' : '停用';
+    toast(active ? '已停用“降压药” · 演示' : '已启用“降压药” · 演示');
+  }
+  function confirmDial(phone, name){
+    openModal(`
+      <h3>确认拨号</h3>
+      <div class="sub">打开系统拨号界面后，仍需要你本人按下拨出；本应用不会自动拨号。</div>
+      <div class="dial-card show"><div class="who">${escapeHtml(name)}</div><div class="num">${escapeHtml(phone)}</div></div>
+      <div class="sheet-actions"><button class="btn btn-primary" data-action="dial-demo">打开系统拨号</button><button class="btn btn-ghost" data-action="close-sheet">取消</button></div>
+    `);
+  }
+  function openDelete(){
+    openModal(`
+      <h3>删除本机资料</h3>
+      <div class="sub">将删除本机日程、用药报告、联系人、健康记录和设置。此操作不能撤销。</div>
+      <div class="limit">当前没有远端账号，因此不会删除任何远端数据。</div>
+      <div class="sheet-actions"><button class="btn btn-primary" data-action="confirm-delete">确认删除</button><button class="btn btn-ghost" data-action="close-sheet">取消</button></div>
+    `);
+  }
+
+  document.addEventListener('click', (event)=>{
+    const target = event.target.closest('[data-go],[data-action],[data-flow],[data-voice],[data-report],[data-toggle],[data-dial]');
+    if(!target) return;
+    if(tourToken !== 0 && target.id !== 'tourBtn') stopTour();
+    if(target.dataset.go){ go(target.dataset.go); return; }
+    if(target.dataset.flow){ runFlow(target.dataset.flow); return; }
+    if(target.dataset.voice){ openVoice(target.dataset.voice); return; }
+    if(target.dataset.report){
+      const slot = target.dataset.report;
+      const value = target.dataset.value;
+      document.querySelectorAll(`[data-report="${slot}"]`).forEach(b=>b.classList.toggle('on', b === target));
+      document.querySelector(`[data-slot="${slot}"]`).textContent = '本人报告：' + value;
+      toast('已记录本人报告：' + value + ' · 不是服药证明');
+      return;
+    }
+    if(target.dataset.toggle){
+      target.classList.toggle('on');
+      const key = target.dataset.toggle;
+      const label = key === 'wake' ? '语音唤醒' : key === 'tts' ? '朗读回答' : '联网问答';
+      toast(label + (target.classList.contains('on') ? '已开启' : '已关闭') + ' · 演示');
+      return;
+    }
+    if(target.dataset.dial){
+      confirmDial(target.dataset.dial, target.dataset.name);
+      return;
+    }
+    const action = target.dataset.action;
+    if(action === 'voice'){ openVoice('schedule'); }
+    else if(action === 'done'){ target.textContent = '已记录'; target.disabled = true; toast('已完成“吃降压药” · 演示'); }
+    else if(action === 'fraud'){ runFraud(); }
+    else if(action === 'open-source'){ toast('将打开已核实的原文链接 · 演示'); }
+    else if(action === 'record'){
+      const input = document.getElementById('recordInput');
+      if(!input.value.trim()){ toast('请先填写要记录的内容'); return; }
+      toast('已保存本人记录 · 演示');
+      input.value = '';
+    }
+    else if(action === 'export'){ openExport(); }
+    else if(action === 'restore'){ openRestore(); }
+    else if(action === 'share'){ closeSheets(); toast('已生成导出文件，打开系统分享 · 演示'); }
+    else if(action === 'confirm-restore'){ closeSheets(); toast('已恢复 12 项，跳过 3 项；未来 7 天提醒已重排 · 演示'); }
+    else if(action === 'delete'){ openDelete(); }
+    else if(action === 'confirm-delete'){ closeSheets(); toast('演示中未真正删除本机数据'); }
+    else if(action === 'add-plan'){ openPlanForm(); }
+    else if(action === 'save-plan'){ savePlan(); }
+    else if(action === 'edit-plan'){ openPlanForm(); }
+    else if(action === 'toggle-plan'){ togglePlan(); }
+    else if(action === 'dial'){ closeSheets(); toast('已打开系统拨号（演示）· 仍需本人拨出'); }
+    else if(action === 'dial-demo'){ closeSheets(); toast('已打开系统拨号（演示）· 仍需本人拨出'); }
+    else if(action === 'cancel-dial'){ document.getElementById('dialCard').classList.remove('show'); }
+    else if(action === 'close-sheet'){ closeSheets(); }
+    else if(action === 'play'){
+      playing = !playing;
+      target.textContent = playing ? '❚❚' : '▶';
+      toast(playing ? '正在播放本机音频 · 演示' : '已暂停');
+      if(playing){
+        let p = 34;
+        clearInterval(window._playTimer);
+        window._playTimer = setInterval(()=>{
+          p = Math.min(96, p + .6);
+          document.getElementById('trackBar').style.width = p + '%';
+          document.getElementById('pNow').textContent = '0' + Math.floor(p/25) + ':' + String(Math.floor(p%60)).padStart(2,'0');
+          if(p >= 96) clearInterval(window._playTimer);
+        }, 500);
+      } else { clearInterval(window._playTimer); }
+    }
+    else if(action === 'media-pick'){ toast('打开系统文件选择器（演示）'); }
+  });
+
+  overlay.addEventListener('click', closeSheets);
+  backBtn.addEventListener('click', ()=> go('today'));
+
+  function runFlow(name){
+    if(name === 'voice'){ go('today'); setTimeout(()=>openVoice('schedule'), 260); }
+    else if(name === 'medication'){ go('medication'); }
+    else if(name === 'antifraud'){ go('antifraud'); setTimeout(runFraud, 350); }
+    else if(name === 'privacy'){ go('me'); setTimeout(openExport, 450); }
+    else if(name === 'tools'){ go('today'); setTimeout(openServices, 300); }
+  }
+
+  const sleep = (ms)=> new Promise(res=>setTimeout(res, ms));
+  async function startTour(){
+    const token = ++tourToken;
+    document.getElementById('tourBtn').textContent = '停止演示';
+    const bar = document.getElementById('tourBar');
+    bar.style.width = '0%';
+    go('today'); closeSheets(); await sleep(500);
+    bar.style.width = '12%'; await sleep(900);
+    openVoice('schedule'); await sleep(3600); closeSheets(); if(token!==tourToken) return;
+    bar.style.width = '32%'; go('medication'); await sleep(1200); if(token!==tourToken) return;
+    bar.style.width = '50%'; go('antifraud'); await sleep(500); runFraud(); await sleep(2400); if(token!==tourToken) return;
+    bar.style.width = '70%'; go('me'); await sleep(500); openExport(); await sleep(2200); closeSheets(); if(token!==tourToken) return;
+    bar.style.width = '86%'; go('today'); await sleep(500); openServices(); await sleep(1800); closeSheets(); if(token!==tourToken) return;
+    bar.style.width = '100%'; toast('演示结束 · 可以继续手动点击任意流程');
+    document.getElementById('tourBtn').textContent = '重新演示';
+  }
+  function stopTour(){
+    if(tourToken === 0) return;
+    tourToken++;
+    document.getElementById('tourBtn').textContent = '一键演示';
+    document.getElementById('tourBar').style.width = '0%';
+  }
+  document.getElementById('tourBtn').addEventListener('click', ()=>{
+    if(document.getElementById('tourBtn').textContent === '停止演示'){ stopTour(); closeSheets(); }
+    else { startTour(); }
+  });
+
+  // expose for screenshots / external control
+  window.demo = { go, openVoice, runFraud, openExport, openRestore, openServices, startTour };
+})();
+</script>
+</body>
+</html>
