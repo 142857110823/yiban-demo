@@ -83,8 +83,8 @@ h1 em{font-style:normal;color:var(--pine)}
 .flow:last-child{border-bottom:0}
 .flow:hover{padding-left:10px;color:var(--pine)}
 .flow .idx{font-family:var(--serif);font-size:12px;color:var(--terra);width:22px}
-.flow .name{font-size:15px;font-weight:600;flex:1}
-.flow .hint{font-size:11px;color:var(--muted)}
+.flow .name{font-size:15px;font-weight:600;flex:0 0 auto}
+.flow .hint{font-size:10px;color:var(--muted);margin-left:auto;text-align:right;max-width:150px;line-height:1.4}
 .flow .arrow{color:var(--terra);font-size:16px;transform:translateX(0);transition:transform .25s}
 .flow:hover .arrow{transform:translateX(4px)}
 .rail-actions{display:flex;align-items:center;gap:12px;margin-top:22px;max-width:440px}
@@ -635,6 +635,7 @@ h1 em{font-style:normal;color:var(--pine)}
   let typeTimer = null;
   let tourToken = 0;
   let playing = false;
+  let editingPlan = false;
 
   const wave = document.getElementById('wave');
   for(let i=0;i<26;i++){ const b=document.createElement('i'); wave.appendChild(b); }
@@ -764,13 +765,14 @@ h1 em{font-style:normal;color:var(--pine)}
       <p class="footer-note">不是本地服务商目录；号码适用性请本人核对。紧急情况请直接用系统电话。</p>
     `);
   }
-  function openPlanForm(){
+  function openPlanForm(edit){
+    editingPlan = !!edit;
     openModal(`
-      <h3>新增用药计划</h3>
+      <h3>${edit ? '编辑用药计划' : '新增用药计划'}</h3>
       <div class="sub">人工核对后录入；保存前会检查同名、超量与有效期。</div>
-      <div class="field"><label>药品名称</label><input id="planName" value="阿司匹林"></div>
+      <div class="field"><label>药品名称</label><input id="planName" value="${edit ? '降压药' : '阿司匹林'}"></div>
       <div class="field"><label>剂量说明</label><input id="planDose" value="1 片"></div>
-      <div class="field"><label>每日时间点（逗号分隔）</label><input id="planTimes" value="09:00"></div>
+      <div class="field"><label>每日时间点（逗号分隔）</label><input id="planTimes" value="${edit ? '08:00，20:00' : '09:00'}"></div>
       <div class="field"><label>核对人</label><input id="planBy" value="本人"></div>
       <div class="sheet-actions"><button class="btn btn-primary" data-action="save-plan">保存计划</button><button class="btn btn-ghost" data-action="close-sheet">取消</button></div>
       <p class="footer-note">演示仅保存到当前页面；实际应用写入加密数据库。</p>
@@ -782,7 +784,15 @@ h1 em{font-style:normal;color:var(--pine)}
     const times = (document.getElementById('planTimes')?.value || '').trim();
     if(!name){ toast('请填写药品名称'); return; }
     if(!/^\d{2}:\d{2}$/.test(times.split(/[，,]/)[0].trim())){ toast('时间格式应为 HH:mm'); return; }
-    if(name === '降压药'){ toast('已有同名在用的用药计划，请先停用或修改原计划'); return; }
+    if(!editingPlan && name === '降压药'){ toast('已有同名在用的用药计划，请先停用或修改原计划'); return; }
+    if(editingPlan){
+      const card = document.querySelector('[data-screen="medication"] .med-card');
+      card.querySelector('.med-name').textContent = name;
+      card.querySelector('.med-sub').textContent = (dose || '未填写剂量') + ' · 每日 ' + (times.split(/[，,]/).length) + ' 次 · ' + times;
+      closeSheets();
+      toast('已保存修改 · 演示数据');
+      return;
+    }
     document.getElementById('newPlanName').textContent = name;
     document.getElementById('newPlanSub').textContent = (dose || '未填写剂量') + ' · 每日 1 次 · ' + times;
     document.getElementById('newPlanCard').style.display = 'block';
@@ -859,9 +869,9 @@ h1 em{font-style:normal;color:var(--pine)}
     else if(action === 'confirm-restore'){ closeSheets(); toast('已恢复 12 项，跳过 3 项；未来 7 天提醒已重排 · 演示'); }
     else if(action === 'delete'){ openDelete(); }
     else if(action === 'confirm-delete'){ closeSheets(); toast('演示中未真正删除本机数据'); }
-    else if(action === 'add-plan'){ openPlanForm(); }
+    else if(action === 'add-plan'){ openPlanForm(false); }
     else if(action === 'save-plan'){ savePlan(); }
-    else if(action === 'edit-plan'){ openPlanForm(); }
+    else if(action === 'edit-plan'){ openPlanForm(true); }
     else if(action === 'toggle-plan'){ togglePlan(); }
     else if(action === 'dial'){ closeSheets(); toast('已打开系统拨号（演示）· 仍需本人拨出'); }
     else if(action === 'dial-demo'){ closeSheets(); toast('已打开系统拨号（演示）· 仍需本人拨出'); }
