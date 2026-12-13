@@ -41,8 +41,8 @@ body::after{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
 }
 .stage{
-  position:relative;z-index:1;height:100vh;max-width:1440px;margin:0 auto;
-  display:grid;grid-template-columns:minmax(360px,470px) minmax(460px,1fr);
+  position:relative;z-index:1;height:100vh;max-width:1280px;margin:0 auto;
+  display:grid;grid-template-columns:minmax(360px,470px) 440px;justify-content:center;
   gap:46px;padding:44px 56px 36px;align-items:center;
 }
 .rail{display:flex;flex-direction:column;justify-content:center;gap:0;position:relative}
@@ -103,6 +103,10 @@ h1 em{font-style:normal;color:var(--pine)}
   margin-top:20px;max-width:430px;font-size:11px;line-height:1.8;color:var(--muted);
   border-left:2px solid var(--gold);padding-left:10px;
 }
+.qr-block{display:flex;align-items:center;gap:12px;margin-top:16px;max-width:430px}
+.qr-block img{width:72px;height:72px;border-radius:10px;border:1px solid var(--line);background:#fffdf7;padding:4px}
+.qr-block b{display:block;font-size:12px;color:var(--ink)}
+.qr-block span{display:block;font-size:10px;color:var(--muted);margin-top:3px;line-height:1.5;word-break:break-all}
 .showcase{display:flex;justify-content:center;align-items:center;position:relative;min-height:0}
 .halo{
   position:absolute;width:560px;height:560px;border-radius:50%;
@@ -411,6 +415,10 @@ h1 em{font-style:normal;color:var(--pine)}
     <div class="rail-actions">
       <button class="btn btn-primary" id="tourBtn">一键演示</button>
       <div class="tour-progress"><i id="tourBar"></i></div>
+    </div>
+    <div class="qr-block" id="qrBlock">
+      <img id="qrImage" alt="手机扫码看演示" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPgAAAD4CAIAAABOs7xcAAAEK0lEQVR42u3dO65bSQxF0aOGZ+C5OOzBO/RcHCsS5BEo0ENRJO9bK21D1mejUKCr696ej3vg6v7zFSB0EDoIHYQOQgehw9f8ePUffv7/a8UH+Pv7z1t//tTnevX3vnr9d99n1+/y7ufa0oMVHVsXEDoIHYQOQgehQw7P0XNobn3Klvn3qTn0q9c59f6rv89pPVjRsXUBoYPQQeggdBA65ENz9DTNuavfT/X8u3quP+0c+bQerOjYuoDQQeggdBA6CB3SPEf/brrOeZ+ar1vRQeggdBA6CB2EDkKHmKPn8+etq8/TV98Hf9W5uxUdWxcQOggdhA5CB6FDmufo2+ev258POu13mdaDFR1bFxA6CB2EDkIHoUM+NEfvmgdn2H0s055Leuo5o9Xn3a3oIHQQOggdhI7QQeiQi8zR3audkc8TzfLnfVrRQeggdBA6CB2hg9AhF5mjnzrfnKZ5dtc95dXfw3c7d37qd7SiY+sCQgehg9BB6CB0+KLb83HP5udWVp/nzkXvUz81R592zv7V61vRsXUBoYPQQeggdBA6ZOhzRrfMg9P0HNMtc+5p97q8+36s6Ni6gNBB6CB0EDoIHbLsXpeu8+JZfs/6lvP6p+b3p96/FR1bFxA6CB2EDkIHoUM+dK9Lmua4W14nw+bQ1efjt/x7ixUdWxcQOggdhA5CB6FDmu91yfK5+/b7yLd8n+5HB1sXEDoIHYSO0EHokG96Hv3UHHraOexp98RPu6d82j3xVnRsXUDoIHQQOggdhA4Zej/6qfnxtHPPXXPrrnPb034X96OD0EHoCB2EDkIHoUOWnUfffl9Khj2vdMv97u5HB1sXEDoIHYQOQgehE+fRUzGv7TrPXX1OPcPm5dXz6erz6NX/34IVHVsXEDoIHYQOQgehQ4Y+Z7Tr/Pq0e8RPfa5p8/Iu7nUBoSN0EDoIHYQOQocsm6N3nZ9+9TrT5vFd8++uc/PTni9rRcfWBYQOQgehg9BB6JCLnEefNq/d/nmr73fvOq/vXhcQOkIHoYPQQeggdEjzHH3aPehdc+gsn09PO3/f9b1Z0bF1AaGD0EHoIHQQOnzR7fm4Z/OcuHp+v/17qL4/Z8s991Z0bF1A6CB0EDoIHYQO+dC9Ll3Pmzx170f156qeQ3fNuau/n+rf0YqOrQsIHYQOQgehg9AhQ58zmovO6avvval+7ua08/fVf68VHVsXEDoIHYQOQgehQ4Y+ZzTL7wWvfv5lmp7nuuUcvBUdhA5CR+ggdBA6CB1ijr7SqXl59f3lGXYvTZruxbeiY+sCQgehg9BB6CB0SPMcves+llPz4C33qWfJfL3rfnQrOrYuIHQQOggdhA5Ch8Nuz8c9k+7fSNN8d9o95Rl2b8z2+/Kt6Ni6gNBB6CB0EDoIHXJ4jg5WdBA6CB2EDkIHoYPQIf8AlUIpeXmbp+gAAAAASUVORK5CYII=">
+      <div><b>手机看演示</b><span>扫描二维码，打开同一交互页</span></div>
     </div>
     <p class="disclaimer">交互演示原型 · 页面数据为演示用，非实机录屏。实际安装包为 <b>0.1.0-w1-debug</b>，实机、真实 Provider 与生产部署仍未验收。</p>
   </aside>
